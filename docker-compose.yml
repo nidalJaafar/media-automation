@@ -1,0 +1,106 @@
+version: "3.8"
+
+services:
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:${PROWLARR_TAG}
+    container_name: prowlarr
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${MEDIA_ROOT}/config/prowlarr:/config:U
+    ports:
+      - ${PROWLARR_PORT}:9696
+    restart: unless-stopped
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:${SONARR_TAG}
+    container_name: sonarr
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${MEDIA_ROOT}/config/sonarr:/config:U
+      - ${MEDIA_ROOT}/tv:/tv:U
+      - ${MEDIA_ROOT}/downloads:/downloads:U
+    ports:
+      - ${SONARR_PORT}:8989
+    restart: unless-stopped
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:${RADARR_TAG}
+    container_name: radarr
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${MEDIA_ROOT}/config/radarr:/config:U
+      - ${MEDIA_ROOT}/movies:/movies:U
+      - ${MEDIA_ROOT}/downloads:/downloads:U
+    ports:
+      - ${RADARR_PORT}:7878
+    restart: unless-stopped
+
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:${BAZARR_TAG}
+    container_name: bazarr
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${MEDIA_ROOT}/config/bazarr:/config:U
+      - ${MEDIA_ROOT}/movies:/movies:U
+      - ${MEDIA_ROOT}/tv:/tv:U
+    ports:
+      - ${BAZARR_PORT}:6767
+    restart: unless-stopped
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:${QBITTORRENT_TAG}
+    container_name: qbittorrent
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+      - WEBUI_PORT=${QBITTORRENT_WEBUI_PORT}
+    volumes:
+      - ${MEDIA_ROOT}/config/qbittorrent:/config:U
+      - ${MEDIA_ROOT}/downloads:/downloads:U
+    ports:
+      - ${QBITTORRENT_WEBUI_PORT}:${QBITTORRENT_WEBUI_PORT}
+      - ${QBITTORRENT_TCP_PORT}:6881
+      - ${QBITTORRENT_UDP_PORT}:6881/udp
+    restart: unless-stopped
+
+  jellyfin:
+    image: jellyfin/jellyfin:${JELLYFIN_TAG}
+    container_name: jellyfin
+    volumes:
+      - ${MEDIA_ROOT}/config/jellyfin:/config:U
+      - ${MEDIA_ROOT}/tv:/tv:U
+      - ${MEDIA_ROOT}/movies:/movies:U
+    ports:
+      - ${JELLYFIN_PORT}:8096
+    restart: unless-stopped
+
+  jellyseerr:
+    image: fallenbagel/jellyseerr:${JELLYSEERR_TAG}
+    container_name: jellyseerr
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - ${MEDIA_ROOT}/config/jellyseerr:/app/config:U
+    ports:
+      - ${JELLYSEERR_PORT}:5055
+    restart: unless-stopped
+
+  flaresolverr:
+    image: flaresolverr/flaresolverr:${FLARESOLVERR_TAG}
+    container_name: flaresolverr
+    environment:
+      - TZ=${TZ}
+    restart: unless-stopped
